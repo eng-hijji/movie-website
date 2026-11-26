@@ -1,5 +1,6 @@
 import Image from "next/image";
 import BackToDiscover from "@/components/BackToDiscover";
+import MovieFacts from "@/components/MovieFacts";
 import type { TmdbMovieDetails } from "@/lib/tmdb";
 
 function formatRuntime(runtime: number | null) {
@@ -32,17 +33,26 @@ export default function MovieHero({ movie }: { movie: TmdbMovieDetails }) {
 
   return (
     <section className="relative isolate overflow-hidden border-b border-white/[0.08] bg-[#101321]">
-      {backdropUrl && (
+      {backdropUrl ? (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
           <Image
             src={backdropUrl}
             alt=""
             fill
-            priority
+            preload
             sizes="100vw"
             className="object-cover object-[center_38%]"
           />
         </div>
+      ) : (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0"
+          style={{
+            background:
+              "radial-gradient(ellipse at 76% 30%, rgba(139,92,246,0.2), transparent 52%), linear-gradient(135deg, #191b2d, #101321 60%, #080d1b)",
+          }}
+        />
       )}
       <div
         aria-hidden="true"
@@ -63,7 +73,6 @@ export default function MovieHero({ movie }: { movie: TmdbMovieDetails }) {
                 src={posterUrl}
                 alt={`${movie.title} poster`}
                 fill
-                priority
                 sizes="(max-width: 640px) 70vw, (max-width: 1024px) 190px, 250px"
                 className="object-cover"
               />
@@ -139,6 +148,8 @@ export default function MovieHero({ movie }: { movie: TmdbMovieDetails }) {
           </div>
         </div>
       </div>
+
+      <MovieFacts movie={movie} />
     </section>
   );
 }

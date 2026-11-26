@@ -41,6 +41,11 @@ export type TmdbMovieDetails = {
   budget: number;
   revenue: number;
   genres: Array<{ id: number; name: string }>;
+  spoken_languages: Array<{
+    english_name: string;
+    iso_639_1: string;
+    name: string;
+  }>;
   credits: {
     cast: Array<{
       id: number;

@@ -1,4 +1,5 @@
 import MovieHero from "@/components/MovieHero";
+import MovieCast from "@/components/MovieCast";
 import { getMovieDetails } from "@/lib/tmdb";
 
 type MoviePageProps = {
@@ -12,6 +13,7 @@ export default async function MoviePage({ params }: MoviePageProps) {
   return (
     <main>
       <MovieHero movie={movie} />
+      <MovieCast movie={movie} />
     </main>
   );
 }
