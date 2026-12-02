@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Suspense } from "react";
+import Navbar from "@/components/Navbar";
+import { WatchProvider } from "@/providers/watchlist-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -44,7 +46,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Suspense fallback={<PageLoadingFallback />}>{children}</Suspense>
+        <Navbar />
+        <WatchProvider>
+          <Suspense fallback={<PageLoadingFallback />}>{children}</Suspense>
+        </WatchProvider>
       </body>
     </html>
   );

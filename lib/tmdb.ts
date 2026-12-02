@@ -1,6 +1,9 @@
 import { movieGenres, movieSortOptions } from "./movie-options";
+import { cacheLife } from "next/cache";
 
 const BASE = "https://api.themoviedb.org/3";
+const REQUEST_TIMEOUT_MS = 8_000;
+const MAX_ATTEMPTS = 2;
 // https://api.themoviedb.org/3/movie/157336?api_key=process.env.TMDB_API_KEY&append_to_response=credits,videos,similar
 export type MovieSearchParams = {
   q?: string | string[];
@@ -78,6 +81,12 @@ export type TmdbMovieDetails = {
 const allowedGenreIds = new Set(movieGenres.map(({ id }) => String(id)));
 const allowedSortValues = new Set(movieSortOptions.map(({ value }) => value));
 
+type TmdbErrorBody = { status_message?: string; status_code?: number };
+
+function wait(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 export async function tmdb<T>(
   path: string,
   params: Record<string, string> = {},
@@ -95,18 +104,61 @@ export async function tmdb<T>(
     if (value !== "") url.searchParams.set(key, value);
   }
 
-  const response = await fetch(url, {
-    headers: { accept: "application/json" },
-  });
+  // Never log the URL: it contains the API key.
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
+    try {
+      const response = await fetch(url, {
+        headers: { accept: "application/json" },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
 
-  if (!response.ok) {
-    throw new Error(`TMDB request failed with status ${response.status}`);
+      if (!response.ok) {
+        const body = (await response.json().catch(() => ({}))) as TmdbErrorBody;
+        const message = body.status_message ?? response.statusText ?? "Unknown API error";
+        const error = new Error(`TMDB ${response.status} (API code ${body.status_code ?? "unknown"}): ${message}`);
+        console.error("TMDB request failed", {
+          endpoint: cleanPath,
+          status: response.status,
+          apiCode: body.status_code,
+          apiMessage: message,
+          attempt
+        });
+        if ((response.status === 429 || response.status >= 500) && attempt < MAX_ATTEMPTS) {
+          await wait(400 * attempt);
+          continue;
+        }
+        throw error;
+      }
+
+      return (await response.json()) as T;
+    } catch (error) {
+      if (error instanceof Error && error.message.startsWith("TMDB ")) throw error;
+      lastError = error;
+      const timedOut = error instanceof DOMException && error.name === "TimeoutError";
+      const message = error instanceof Error ? error.message : String(error);
+      console.error("TMDB network/response error", {
+        endpoint: cleanPath,
+        kind: timedOut ? "timeout" : "network or invalid JSON",
+        message,
+        attempt,
+      });
+      if (attempt < MAX_ATTEMPTS) {
+        await wait(400 * attempt);
+        continue;
+      }
+    }
   }
 
-  return response.json() as Promise<T>;
+  throw new Error(
+    `TMDB request to ${cleanPath} failed after ${MAX_ATTEMPTS} attempts: ${lastError instanceof Error ? lastError.message : String(lastError)}`,
+  );
 }
 
 export async function getMovieDetails(movieId: string): Promise<TmdbMovieDetails> {
+  "use cache";
+  cacheLife("hours");
+
   if (!/^\d+$/.test(movieId) || !Number.isSafeInteger(Number(movieId)) || Number(movieId) < 1) {
     throw new Error("Invalid TMDB movie ID");
   }
@@ -116,7 +168,7 @@ export async function getMovieDetails(movieId: string): Promise<TmdbMovieDetails
   });
 }
 
-function singleValue(value: string | string[] | undefined) {
+export function singleValue(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
 }
 

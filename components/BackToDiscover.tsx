@@ -9,7 +9,7 @@ export default function BackToDiscover() {
     <button
       type="button"
       onClick={() => router.back()}
-      className="mb-3 inline-flex items-center gap-3 text-sm text-[#aeb4ca] transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-400"
+      className="mb-3 inline-flex cursor-pointer items-center gap-3 text-sm text-[#aeb4ca] transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-400"
     >
       <svg
         aria-hidden="true"

@@ -1,15 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
-import { parseURL, type MovieSearchParams } from "@/lib/tmdb";
+import { parseURL, singleValue, type MovieSearchParams } from "@/lib/tmdb";
 import { Pagination } from "@/components/pagination";
+import SaveMovieButton from "@/components/SaveMovieButton";
 
 export type MovieGridProps = {
   params: MovieSearchParams;
 };
 
-function singleValue(value: string | string[] | undefined) {
-  return Array.isArray(value) ? value[0] : value;
-}
+
 
 export async function MovieGrid({ params }: MovieGridProps) {
   const movieResponse = await parseURL(params);
@@ -43,12 +42,12 @@ export async function MovieGrid({ params }: MovieGridProps) {
               : null;
 
             return (
-              <Link
+              <article
                 key={movie.id}
-                href={`/movies/${movie.id}`}
-                className="group block min-w-0 overflow-hidden rounded-xl border border-white/[0.06] bg-[#15192a] transition duration-200 hover:-translate-y-1 hover:border-violet-400/40 hover:shadow-[0_12px_28px_rgba(0,0,0,0.25)]"
+                className="group relative min-w-0 overflow-hidden rounded-xl border border-white/[0.06] bg-[#15192a] transition duration-200 hover:-translate-y-1 hover:border-violet-400/40 hover:shadow-[0_12px_28px_rgba(0,0,0,0.25)]"
               >
-                <article>
+                <SaveMovieButton movie={movie} />
+                <Link href={`/movies/${movie.id}`} className="block">
                   <div className="relative aspect-[2/3] overflow-hidden bg-[#202438]">
                     {posterUrl ? (
                       <Image
@@ -79,8 +78,8 @@ export async function MovieGrid({ params }: MovieGridProps) {
                       </span>
                     </div>
                   </div>
-                </article>
-              </Link>
+                </Link>
+              </article>
             );
           })}
         </div>
