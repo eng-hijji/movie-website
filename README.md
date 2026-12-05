@@ -38,3 +38,7 @@ so cahing needs to be used carefully
 
 so the main thing that i cached was the movie page 
 because the data in it didn't change
+
+
+
+
