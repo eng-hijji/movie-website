@@ -16,8 +16,39 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Movie Website",
-  description: "Discover and explore movies",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ??
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : process.env.VERCEL_URL
+          ? `https://${process.env.VERCEL_URL}`
+          : "http://localhost:3000"),
+  ),
+  title: "Movie Discovery | Find Your Next Favorite Film",
+  description:
+    "Discover your next favorite movie. Explore popular films, search by genre, and save movies to your personal watchlist.",
+  openGraph: {
+    title: "Movie Discovery | Find Your Next Favorite Film",
+    description:
+      "Discover your next favorite movie. Explore popular films, search by genre, and save movies to your personal watchlist.",
+    siteName: "Movie Discovery",
+    type: "website",
+    images: [
+      {
+        url: "/images/hero.jpg",
+        width: 1916,
+        height: 821,
+        alt: "Cinematic film reel and popcorn for Movie Discovery",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Movie Discovery | Find Your Next Favorite Film",
+    description:
+      "Discover your next favorite movie. Explore popular films, search by genre, and save movies to your personal watchlist.",
+    images: ["/images/hero.jpg"],
+  },
 };
 
 function PageLoadingFallback() {

@@ -137,12 +137,7 @@ export async function tmdb<T>(
       lastError = error;
       const timedOut = error instanceof DOMException && error.name === "TimeoutError";
       const message = error instanceof Error ? error.message : String(error);
-      console.error("TMDB network/response error", {
-        endpoint: cleanPath,
-        kind: timedOut ? "timeout" : "network or invalid JSON",
-        message,
-        attempt,
-      });
+   
       if (attempt < MAX_ATTEMPTS) {
         await wait(400 * attempt);
         continue;
