@@ -38,7 +38,7 @@ export async function MovieGrid({ params }: MovieGridProps) {
               ? movie.vote_average.toFixed(1)
               : "N/A";
             const posterUrl = movie.poster_path
-              ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
+              ? `https://image.tmdb.org/t/p/w342${movie.poster_path}`
               : null;
 
             return (
