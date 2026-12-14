@@ -90,7 +90,11 @@ export async function MovieGrid({ params }: MovieGridProps) {
         </div>
       )}
       {movies.length > 0 && (
-        <Pagination currentPage={movieResponse.page} totalPages={totalPages} />
+        <Pagination
+          currentPage={movieResponse.page}
+          totalPages={totalPages}
+          searchParams={params}
+        />
       )}
     </section>
   );

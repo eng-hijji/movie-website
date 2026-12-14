@@ -1,23 +1,27 @@
-"use client";
-
 import { getPagination } from "@/lib/pagination";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import type { MovieSearchParams } from "@/lib/tmdb";
 
 type Props = {
   currentPage: number;
   totalPages: number;
+  searchParams: MovieSearchParams;
 };
 
-export function Pagination({ currentPage, totalPages }: Props) {
-  const path = usePathname();
-  const searchParams = useSearchParams();
+export function Pagination({ currentPage, totalPages, searchParams }: Props) {
   const pages = getPagination(totalPages, currentPage, 1, 1);
 
   function getUrl(page: number) {
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(searchParams)) {
+      if (Array.isArray(value)) {
+        value.forEach((item) => params.append(key, item));
+      } else if (value !== undefined) {
+        params.set(key, value);
+      }
+    }
     params.set("page", String(page));
-    return `${path}?${params.toString()}`;
+    return `/movies?${params.toString()}`;
   }
 
   if (totalPages <= 1) return null;
