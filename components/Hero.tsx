@@ -9,7 +9,7 @@ export default function Hero() {
     <section className="relative isolate w-full overflow-hidden border-b border-white/[0.04] bg-[#080d1b]">
       <div className="pointer-events-none absolute inset-y-0 right-0 z-0 w-full opacity-70 sm:w-[72%] sm:opacity-85 lg:w-[62%]">
         <Image
-          src="/images/Cinematic Popcorn and Film Reel.png"
+          src="/images/newHero.webp"
           alt=""
           fill
           priority
